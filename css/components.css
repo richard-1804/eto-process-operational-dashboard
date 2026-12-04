@@ -1,0 +1,391 @@
+/* ============================================================
+   COMPONENTES: cards, status, listas, diálogos, tabela, aviso
+   ============================================================ */
+
+/* ---------- Card de CR ---------- */
+.card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 15px;
+}
+
+.card[data-crit="true"] {
+  border-color: var(--crit-line);
+}
+
+.card h3 {
+  font-size: 15.5px;
+  padding-right: 120px; /* espaço para a etiqueta da área */
+}
+
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 4px;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+
+.pill[data-tone="red"] {
+  background: var(--redbg);
+  color: var(--red);
+}
+.pill[data-tone="amber"] {
+  background: var(--amberbg);
+  color: var(--amber);
+}
+.pill[data-tone="green"] {
+  background: var(--greenbg);
+  color: var(--green);
+}
+.pill[data-tone="blue"] {
+  background: var(--bluebg);
+  color: var(--blue);
+}
+
+.area-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tag-vulc-bg);
+  color: var(--tag-vulc-ink);
+  border: 1px solid var(--tag-vulc-line);
+}
+
+.area-tag[data-area="construcao"] {
+  background: var(--tag-const-bg);
+  color: var(--tag-const-ink);
+  border-color: var(--tag-const-line);
+}
+
+.med {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 2px 0 8px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+
+.kv dt {
+  font-weight: 700;
+  color: var(--label);
+}
+
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.kv .pend {
+  font-weight: 700;
+}
+
+.card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.card__actions select {
+  flex: 1 1 170px;
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+.anexos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.anexos li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.anexos a {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+
+.anexos a:hover {
+  text-decoration: underline;
+}
+
+.link-danger {
+  border: 0;
+  background: none;
+  color: var(--red);
+  cursor: pointer;
+  padding: 2px 4px;
+  font-weight: 700;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---------- Painéis, pendências e histórico ---------- */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.panel h3 {
+  font-size: 14.5px;
+  margin-bottom: 10px;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+}
+
+.pend-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 11px;
+  font-size: 13px;
+}
+
+.pend-item small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.hist {
+  font-size: 12.5px;
+  border-left: 3px solid var(--navy2);
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border-radius: 0 8px 8px 0;
+}
+
+.hist time {
+  display: block;
+  font-weight: 700;
+}
+
+.empty {
+  border: 1px dashed var(--field-line);
+  border-radius: var(--radius);
+  padding: 22px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ---------- Diálogos ---------- */
+.modal {
+  width: calc(100% - 32px);
+  max-width: 640px;
+  max-height: 92vh;
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.modal::backdrop {
+  background: var(--overlay);
+}
+
+.modal--wide {
+  max-width: 960px;
+}
+
+.modal--sm {
+  max-width: 440px;
+}
+
+.modal h2 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.modal h3 {
+  font-size: 13.5px;
+  margin: 12px 0 6px;
+}
+
+.modal p {
+  margin-bottom: 10px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.abas {
+  display: grid;
+  gap: 8px;
+}
+
+.abas li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.abas .field {
+  flex: 1 1 220px;
+}
+
+.aba-novo,
+.geral-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  margin-top: 8px;
+}
+
+.aba-novo .field {
+  flex: 1 1 240px;
+}
+
+/* ---------- Tabela do "Editar Geral" ---------- */
+.table-scroll {
+  overflow: auto;
+  max-height: 46vh;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.etable {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.etable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--label);
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.etable td {
+  padding: 4px;
+  border: 1px solid var(--line);
+}
+
+.etable input:not([type="checkbox"]),
+.etable select,
+.etable textarea {
+  min-height: 32px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+
+.etable td:last-child {
+  text-align: center;
+}
+
+.etable input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Aviso (toast) ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 99;
+  max-width: calc(100% - 32px);
+  transform: translate(-50%, 10px);
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 13.5px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

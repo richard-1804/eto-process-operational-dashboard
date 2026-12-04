@@ -1,0 +1,145 @@
+/* ============================================================
+   TOKENS DE COR / MEDIDAS
+   Claro por padrão; escuro automático (prefers-color-scheme)
+   ou manual pelo botão (atributo data-theme no <html>).
+   ============================================================ */
+:root {
+  color-scheme: light;
+
+  --bg: #eef2f7;
+  --card: #ffffff;
+  --surface: #ffffff; /* fundo de campos e botões neutros */
+  --surface-2: #f3f6fb; /* cabeçalho de tabela, histórico */
+  --ink: #1a2b45;
+  --muted: #5b6b82;
+  --label: #3b4c63;
+  --line: #e2e8f0; /* bordas decorativas (cards, painéis) */
+  --field-line: #8794a8; /* bordas de campos e botões (contraste mínimo 3:1) */
+
+  --navy: #20395f;
+  --navy2: #2c4f82;
+  --primary: #20395f;
+  --on-primary: #ffffff;
+
+  --red: #b02a1d;
+  --redbg: #fdecea;
+  --amber: #7a5300;
+  --amberbg: #fff4d6;
+  --green: #1a6b2c;
+  --greenbg: #e6f4ea;
+  --blue: #174f9c;
+  --bluebg: #e8f0fe;
+
+  --danger-solid: #b02a1d;
+  --green-solid: #1a6b2c;
+  --crit-line: #f0b4ac;
+  --focus: #1a5fb4;
+
+  --tag-vulc-bg: #e9efff;
+  --tag-vulc-ink: #29448f;
+  --tag-vulc-line: #c9d6ff;
+  --tag-const-bg: #e8f7ee;
+  --tag-const-ink: #1c6b3a;
+  --tag-const-line: #bfe6cc;
+
+  --overlay: rgba(15, 30, 55, 0.5);
+  --toast-bg: #10233f;
+  --toast-ink: #ffffff;
+
+  --radius: 14px;
+  --shadow: 0 2px 12px rgba(26, 43, 69, 0.08);
+}
+
+/* escuro automático (segue o sistema), a menos que o usuário tenha escolhido "claro" */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #0e1522;
+    --card: #162133;
+    --surface: #101a2a;
+    --surface-2: #1c2a40;
+    --ink: #e7edf6;
+    --muted: #a3b1c6;
+    --label: #b9c6da;
+    --line: #2b3b55;
+    --field-line: #70829d;
+
+    --navy: #20395f;
+    --navy2: #2c4f82;
+    --primary: #3a68ad;
+    --on-primary: #ffffff;
+
+    --red: #ff9b90;
+    --redbg: #3b1d1d;
+    --amber: #f2c14e;
+    --amberbg: #3a2f12;
+    --green: #79d98f;
+    --greenbg: #14301e;
+    --blue: #9ec1ff;
+    --bluebg: #172c4d;
+
+    --danger-solid: #c5392a;
+    --green-solid: #2a8a42;
+    --crit-line: #7a3a35;
+    --focus: #8ab4ff;
+
+    --tag-vulc-bg: #1b2a4d;
+    --tag-vulc-ink: #a9c0ff;
+    --tag-vulc-line: #2f4580;
+    --tag-const-bg: #163326;
+    --tag-const-ink: #8fe0aa;
+    --tag-const-line: #2a5d40;
+
+    --overlay: rgba(0, 0, 0, 0.65);
+    --toast-bg: #e7edf6;
+    --toast-ink: #0e1522;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* escuro escolhido manualmente */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0e1522;
+  --card: #162133;
+  --surface: #101a2a;
+  --surface-2: #1c2a40;
+  --ink: #e7edf6;
+  --muted: #a3b1c6;
+  --label: #b9c6da;
+  --line: #2b3b55;
+  --field-line: #70829d;
+
+  --navy: #20395f;
+  --navy2: #2c4f82;
+  --primary: #3a68ad;
+  --on-primary: #ffffff;
+
+  --red: #ff9b90;
+  --redbg: #3b1d1d;
+  --amber: #f2c14e;
+  --amberbg: #3a2f12;
+  --green: #79d98f;
+  --greenbg: #14301e;
+  --blue: #9ec1ff;
+  --bluebg: #172c4d;
+
+  --danger-solid: #c5392a;
+  --green-solid: #2a8a42;
+  --crit-line: #7a3a35;
+  --focus: #8ab4ff;
+
+  --tag-vulc-bg: #1b2a4d;
+  --tag-vulc-ink: #a9c0ff;
+  --tag-vulc-line: #2f4580;
+  --tag-const-bg: #163326;
+  --tag-const-ink: #8fe0aa;
+  --tag-const-line: #2a5d40;
+
+  --overlay: rgba(0, 0, 0, 0.65);
+  --toast-bg: #e7edf6;
+  --toast-ink: #0e1522;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#20395f" />
+    <meta
+      name="description"
+      content="Relatório de turno ETO: cards de Vulcanização e Construção, pendências, histórico e exportação para Excel."
+    />
+    <title>ETO &amp; Process Operational Dashboard</title>
+
+    <!-- aplica o tema salvo antes de pintar a tela (evita "piscar" claro/escuro) -->
+    <script src="js/theme-init.js"></script>
+
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/print.css" media="print" />
+
+    <script type="module" src="js/main.js"></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+    <header class="hero">
+      <button type="button" class="btn btn--ghost theme-toggle" id="btnTema" aria-pressed="false">
+        <span aria-hidden="true">🌙</span> Modo escuro
+      </button>
+      <h1>ETO &amp; Process Operational Dashboard</h1>
+      <p class="hero__turno">
+        Relatório de Turno — <time id="hData">–</time> • <span id="hTurno">–</span> • Turma
+        <span id="hTurma">–</span>
+      </p>
+      <p class="hero__sub">
+        Visão enxuta do turno vigente. Filtros por data, turno, turma, semana e ano. Criação por área,
+        status que atualiza a situação e gera ação. Exportação para Excel.
+      </p>
+      <ul class="chips" id="chips" aria-label="Dados do turno"></ul>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <p class="banner" id="banner" role="status" hidden>
+        <span id="bannerTexto"></span>
+        <button type="button" class="btn btn--sm" id="btnRetry" hidden>Tentar novamente</button>
+      </p>
+
+      <section aria-labelledby="h-kpis">
+        <h2 id="h-kpis" class="sr-only">Indicadores do turno</h2>
+        <ul class="kpis">
+          <li class="kpi kpi--total">
+            <strong class="kpi__n" id="kTotal">0 CRs</strong>
+            <span class="kpi__l" id="kTotalSub">monitorados no turno</span>
+          </li>
+          <li class="kpi kpi--fin">
+            <strong class="kpi__n" id="kFin">0 finalizados</strong>
+            <span class="kpi__l" id="kFinSub">–</span>
+          </li>
+          <li class="kpi kpi--crit">
+            <strong class="kpi__n" id="kCrit">0 críticos</strong>
+            <span class="kpi__l">bloqueio • TSL • piso</span>
+          </li>
+          <li class="kpi kpi--wait">
+            <strong class="kpi__n" id="kAgu">0 no aguardo</strong>
+            <span class="kpi__l">construção • arranque</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="toolbar" aria-labelledby="h-filtros">
+        <h2 id="h-filtros" class="sr-only">Filtros e ações do relatório</h2>
+
+        <search>
+          <form class="filters" id="filtros" autocomplete="off" aria-label="Filtros do relatório">
+            <label class="field">
+              <span><span aria-hidden="true">📅</span> Data</span>
+              <input type="date" id="fData" />
+            </label>
+            <label class="field">
+              <span>Turno</span>
+              <select id="fTurno">
+                <option value="">Todos</option>
+                <option value="1">1º turno</option>
+                <option value="2">2º turno</option>
+                <option value="3">3º turno</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Turma</span>
+              <select id="fTurma">
+                <option value="">Todas</option>
+                <option>A</option>
+                <option>B</option>
+                <option>C</option>
+                <option>D</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Semana</span>
+              <input type="number" id="fSemana" min="1" max="53" placeholder="48" inputmode="numeric" />
+            </label>
+            <label class="field">
+              <span>Ano</span>
+              <input type="number" id="fAno" min="2024" max="2030" placeholder="2026" inputmode="numeric" />
+            </label>
+            <label class="field field--wide">
+              <span>Buscar</span>
+              <input
+                type="search"
+                id="fBusca"
+                placeholder="CR, cavidade, medida…"
+              />
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="fStatus">
+                <option value="">Todos os status</option>
+              </select>
+            </label>
+          </form>
+        </search>
+
+        <menu class="actions" aria-label="Ações do relatório">
+          <li>
+            <span class="btn-group" role="group" aria-label="Atualizar ou limpar filtros">
+              <button type="button" class="btn" id="btnAgora">
+                <span aria-hidden="true">🕒</span> Agora
+              </button>
+              <button type="button" class="btn" id="btnLimpar">Limpar</button>
+            </span>
+          </li>
+          <li>
+            <button type="button" class="btn btn--primary" id="btnTurno">
+              <span aria-hidden="true">✏️</span> Editar turno / inspetores
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--primary" id="btnSalvarRel">
+              <span aria-hidden="true">💾</span> Salvar relatório
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--green" id="btnExcel">
+              <span aria-hidden="true">📊</span> Exportar Excel
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn" id="btnPrint">
+              <span aria-hidden="true">🖨️</span> Imprimir / PDF
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn" id="btnEditStatus">
+              <span aria-hidden="true">✏️</span> Editar lista de status
+            </button>
+          </li>
+        </menu>
+
+        <menu class="actions" aria-label="Gerenciar cards">
+          <li>
+            <button type="button" class="btn btn--primary" id="btnNewVulc">
+              <span aria-hidden="true">＋</span> Novo card vulcanização
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--primary" id="btnNewConst">
+              <span aria-hidden="true">＋</span> Novo card construção
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--danger" id="btnRestaurar" aria-describedby="dicaRestaurar">
+              <span aria-hidden="true">↺</span> Restaurar (2 + 2 em branco)
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn" id="btnGeral">
+              <span aria-hidden="true">🛠️</span> Editar Geral
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--danger" id="btnExcluirHist">
+              <span aria-hidden="true">🗑️</span> Excluir histórico
+            </button>
+          </li>
+          <li id="dicaRestaurar" class="hint">
+            Restaurar mantém turno/data atuais e cria 2 em branco por área.
+          </li>
+        </menu>
+      </section>
+
+      <ul class="tabs" id="tabs" role="tablist" aria-label="Áreas do relatório"></ul>
+
+      <section id="painelGeral" role="tabpanel" aria-labelledby="tab-geral">
+        <section id="areas" aria-label="Cards por área"></section>
+
+        <section class="two" aria-label="Pendências e histórico do turno">
+          <section class="panel" aria-labelledby="h-pend">
+            <h3 id="h-pend">Pendências / Ações do turno</h3>
+            <ul class="list" id="pendList"></ul>
+          </section>
+          <section class="panel" aria-labelledby="h-hist">
+            <h3 id="h-hist">Histórico do turno</h3>
+            <ol class="list" id="histList"></ol>
+          </section>
+        </section>
+      </section>
+
+      <section id="painelAcoes" role="tabpanel" aria-labelledby="tab-acoes" hidden>
+        <section class="two" aria-label="Pendências e histórico filtrados">
+          <section class="panel" aria-labelledby="h-pend2">
+            <h3 id="h-pend2">Pendências / Ações (filtrado)</h3>
+            <ul class="list" id="pendList2"></ul>
+          </section>
+          <section class="panel" aria-labelledby="h-hist2">
+            <h3 id="h-hist2">Histórico (filtrado)</h3>
+            <ol class="list" id="histList2"></ol>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <!-- Modal: dados do turno -->
+    <dialog class="modal" id="dlgTurno" aria-labelledby="dlgTurnoTitulo">
+      <form method="dialog" id="formTurno">
+        <h2 id="dlgTurnoTitulo">Dados do turno</h2>
+        <fieldset class="form-grid">
+          <legend class="sr-only">Dados do turno</legend>
+          <label class="field">
+            <span>Data</span>
+            <input type="date" id="tData" />
+          </label>
+          <label class="field">
+            <span>Turno (automático, pode ajustar)</span>
+            <select id="tTurno">
+              <option value="1">1º turno (07:15–15:14)</option>
+              <option value="2">2º turno (15:15–23:14)</option>
+              <option value="3">3º turno (23:15–07:14)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Turma</span>
+            <select id="tTurma">
+              <option>A</option>
+              <option>B</option>
+              <option>C</option>
+              <option>D</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Semana</span>
+            <input type="number" id="tSemana" min="1" max="53" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Ano</span>
+            <input type="number" id="tAno" min="2024" max="2030" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Vulcanização — Inspetor</span>
+            <input type="text" id="tInspVulc" placeholder="Ex: Glaydson" maxlength="100" />
+          </label>
+          <label class="field">
+            <span>Construção — Inspetor</span>
+            <input type="text" id="tInspConst" placeholder="Ex: Carol" maxlength="100" />
+          </label>
+          <label class="field full">
+            <span>Passagem</span>
+            <input type="text" id="tPass" placeholder="Ex: sem anomalias" maxlength="200" />
+          </label>
+          <label class="field full">
+            <span>Observações do turno</span>
+            <textarea id="tObs" rows="2"></textarea>
+          </label>
+          <label class="check full">
+            <input type="checkbox" id="tAuto" checked />
+            <span>Manter troca automática de turno (07:15 / 15:15 / 23:15)</span>
+          </label>
+        </fieldset>
+        <footer class="dialog-actions">
+          <button type="button" class="btn" data-close>Fechar</button>
+          <button type="submit" class="btn btn--primary">Salvar turno</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Modal: card (CR) -->
+    <dialog class="modal" id="dlgCard" aria-labelledby="cardTitle">
+      <form method="dialog" id="formCard">
+        <h2 id="cardTitle">CR</h2>
+        <fieldset class="form-grid">
+          <legend class="sr-only">Dados do CR</legend>
+          <label class="field">
+            <span>Área</span>
+            <select id="cArea"></select>
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="cStatus"></select>
+          </label>
+          <label class="field">
+            <span>CR / Máquina</span>
+            <input type="text" id="cCR" placeholder="Ex: CR 12" maxlength="100" />
+          </label>
+          <label class="field">
+            <span>Cavidade / Modelo</span>
+            <input type="text" id="cCav" placeholder="Ex: CUF18" maxlength="100" />
+          </label>
+          <label class="field">
+            <span>Medida</span>
+            <input type="text" id="cMed" placeholder="Ex: 295/80 Grabber" maxlength="150" />
+          </label>
+          <label class="field">
+            <span>Turma</span>
+            <select id="cTurma">
+              <option>A</option>
+              <option>B</option>
+              <option>C</option>
+              <option>D</option>
+            </select>
+          </label>
+          <label class="field full">
+            <span>Situação (atualizada pelo status)</span>
+            <textarea id="cSit" rows="2"></textarea>
+          </label>
+          <label class="field full">
+            <span>Ação / Pendência</span>
+            <textarea id="cAcao" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span>Responsável</span>
+            <input type="text" id="cResp" maxlength="100" />
+          </label>
+          <label class="field">
+            <span>Piso / TSL / Detalhe crítico</span>
+            <input type="text" id="cCrit" maxlength="200" />
+          </label>
+        </fieldset>
+        <footer class="dialog-actions">
+          <button type="button" class="btn" data-close>Cancelar</button>
+          <button type="submit" class="btn btn--primary">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Modal: Editar Geral + abas -->
+    <dialog class="modal modal--wide" id="dlgGeral" aria-labelledby="dlgGeralTitulo">
+      <form method="dialog" id="formGeral">
+        <h2 id="dlgGeralTitulo">Editar Geral + Abas</h2>
+        <p class="hint">
+          Edite tudo em um só lugar: renomeie áreas, crie nova aba e ajuste todos os cards. Nada mais muda
+          no layout.
+        </p>
+
+        <section aria-labelledby="h-abas">
+          <h3 id="h-abas">Abas / Áreas</h3>
+          <ul class="abas" id="abasList"></ul>
+          <p class="aba-novo">
+            <label class="field">
+              <span>Nova aba</span>
+              <input type="text" id="newAbaName" placeholder="Nome da nova aba (ex: Acabamento)" maxlength="80" />
+            </label>
+            <button type="button" class="btn btn--primary" id="btnAddAba">
+              <span aria-hidden="true">＋</span> Nova aba
+            </button>
+          </p>
+        </section>
+
+        <section aria-labelledby="h-todos">
+          <h3 id="h-todos">Todos os cards (editar tudo)</h3>
+          <div class="table-scroll" role="region" aria-labelledby="h-todos" tabindex="0">
+            <table class="etable">
+              <caption class="sr-only">
+                Todos os cards. Marque “Excluir” para remover a linha ao salvar.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Área</th>
+                  <th scope="col">CR</th>
+                  <th scope="col">Cav.</th>
+                  <th scope="col">Medida</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Turma</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Ação</th>
+                  <th scope="col">Resp.</th>
+                  <th scope="col">Crít.</th>
+                  <th scope="col"><span aria-hidden="true">✕</span><span class="sr-only">Excluir</span></th>
+                </tr>
+              </thead>
+              <tbody id="geralBody"></tbody>
+            </table>
+          </div>
+          <p class="geral-extra">
+            <button type="button" class="btn btn--primary" id="btnAddRow">
+              <span aria-hidden="true">＋</span> Adicionar card
+            </button>
+            <span class="hint">Marque ✕ para excluir ao salvar.</span>
+          </p>
+        </section>
+
+        <footer class="dialog-actions">
+          <button type="button" class="btn" data-close>Fechar</button>
+          <button type="submit" class="btn btn--primary">Salvar tudo</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Modal: confirmação (substitui o confirm() do navegador) -->
+    <dialog class="modal modal--sm" id="dlgConfirm" aria-labelledby="confirmTitulo" aria-describedby="confirmTexto">
+      <form method="dialog">
+        <h2 id="confirmTitulo">Confirmar</h2>
+        <p id="confirmTexto"></p>
+        <footer class="dialog-actions">
+          <button type="submit" class="btn" value="cancel">Cancelar</button>
+          <button type="submit" class="btn btn--primary" id="confirmOk" value="ok">Confirmar</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Modal: pergunta com texto (substitui o prompt() do navegador) -->
+    <dialog class="modal modal--sm" id="dlgPrompt" aria-labelledby="promptTitulo">
+      <form method="dialog">
+        <h2 id="promptTitulo">Editar</h2>
+        <label class="field">
+          <span id="promptLabel"></span>
+          <textarea id="promptInput" rows="4"></textarea>
+        </label>
+        <footer class="dialog-actions">
+          <button type="submit" class="btn" value="cancel" formnovalidate>Cancelar</button>
+          <button type="submit" class="btn btn--primary" value="ok">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <input
+      type="file"
+      id="fileAnex"
+      multiple
+      hidden
+      accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+      aria-label="Escolher arquivos para anexar ao card"
+    />
+    <output class="toast" id="toast" role="status"></output>
+  </body>
+</html>

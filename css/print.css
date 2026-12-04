@@ -1,0 +1,57 @@
+/* Impressão / PDF: sempre em tema claro, sem botões e filtros */
+:root,
+:root[data-theme] {
+  color-scheme: light;
+  --bg: #fff;
+  --card: #fff;
+  --surface: #fff;
+  --surface-2: #f3f6fb;
+  --ink: #000;
+  --muted: #444;
+  --label: #222;
+  --line: #ccc;
+  --field-line: #999;
+  --red: #b02a1d;
+  --redbg: #fdecea;
+  --amber: #7a5300;
+  --amberbg: #fff4d6;
+  --green: #1a6b2c;
+  --greenbg: #e6f4ea;
+  --blue: #174f9c;
+  --bluebg: #e8f0fe;
+  --tag-vulc-bg: #e9efff;
+  --tag-vulc-ink: #29448f;
+  --tag-vulc-line: #c9d6ff;
+  --tag-const-bg: #e8f7ee;
+  --tag-const-ink: #1c6b3a;
+  --tag-const-line: #bfe6cc;
+  --crit-line: #f0b4ac;
+  --shadow: none;
+}
+
+.toolbar,
+.tabs,
+.card__actions,
+.theme-toggle,
+.banner,
+.toast,
+.skip-link,
+.anexos button,
+dialog {
+  display: none !important;
+}
+
+body {
+  background: #fff;
+}
+
+.hero {
+  background: #20395f !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.card,
+.panel {
+  break-inside: avoid;
+}
