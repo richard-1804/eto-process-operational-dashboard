@@ -244,7 +244,7 @@
 }
 
 .modal--wide {
-  max-width: 960px;
+  max-width: min(1280px, calc(100% - 32px));
 }
 
 .modal--sm {
@@ -301,6 +301,7 @@
 
 .abas .field {
   flex: 1 1 220px;
+  max-width: 380px;
 }
 
 .aba-novo,
@@ -325,11 +326,24 @@
 }
 
 .etable {
-  width: 100%;
-  min-width: 900px;
+  /* larguras fixas por coluna: nenhum campo fica espremido; a tabela rola na horizontal */
+  table-layout: fixed;
+  width: 1640px;
   border-collapse: collapse;
   font-size: 12.5px;
 }
+
+.etable .w-area { width: 150px; }
+.etable .w-cr { width: 120px; }
+.etable .w-cav { width: 110px; }
+.etable .w-med { width: 160px; }
+.etable .w-status { width: 185px; }
+.etable .w-turma { width: 80px; }
+.etable .w-sit { width: 240px; }
+.etable .w-acao { width: 240px; }
+.etable .w-resp { width: 130px; }
+.etable .w-crit { width: 150px; }
+.etable .w-del { width: 75px; }
 
 .etable th {
   position: sticky;
@@ -351,7 +365,7 @@
 .etable input:not([type="checkbox"]),
 .etable select,
 .etable textarea {
-  min-height: 32px;
+  min-height: 36px;
   padding: 5px 6px;
   border-radius: 6px;
   font-size: 12.5px;
@@ -388,4 +402,51 @@
 .toast.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* ---------- Configurações: opções de aparência ---------- */
+.options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.option strong,
+.option small {
+  display: block;
+}
+
+.option small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.option:has(input:checked) {
+  border-color: var(--focus);
+  background: var(--bluebg);
 }

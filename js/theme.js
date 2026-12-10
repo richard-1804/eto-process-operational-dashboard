@@ -1,28 +1,39 @@
-// Modo claro / escuro. Sem escolha salva, segue o tema do sistema.
+// Aparência (claro / escuro / automático), escolhida na janela de Configurações.
 import { $ } from './utils.js';
+import { openDialog } from './dialogs.js';
 
 const CHAVE = 'eto_theme';
-const sistemaEscuro = window.matchMedia('(prefers-color-scheme: dark)');
 
-function temaAtual() {
-  return document.documentElement.getAttribute('data-theme') || (sistemaEscuro.matches ? 'dark' : 'light');
+function modoSalvo() {
+  try {
+    const t = localStorage.getItem(CHAVE);
+    return t === 'dark' || t === 'light' ? t : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+function aplicar(modo) {
+  const raiz = document.documentElement;
+  try {
+    if (modo === 'auto') {
+      raiz.removeAttribute('data-theme');
+      localStorage.removeItem(CHAVE);
+    } else {
+      raiz.setAttribute('data-theme', modo);
+      localStorage.setItem(CHAVE, modo);
+    }
+  } catch {
+    /* sem localStorage: vale só nesta visita */
+  }
 }
 
 export function initTheme() {
-  const botao = $('btnTema');
-  const refletir = () => botao.setAttribute('aria-pressed', String(temaAtual() === 'dark'));
-  refletir();
-
-  botao.addEventListener('click', () => {
-    const novo = temaAtual() === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', novo);
-    try {
-      localStorage.setItem(CHAVE, novo);
-    } catch {
-      /* sem localStorage: vale só nesta visita */
-    }
-    refletir();
+  const opcoes = document.querySelectorAll('input[name="tema"]');
+  $('btnConfig').addEventListener('click', () => {
+    const atual = modoSalvo();
+    opcoes.forEach((o) => (o.checked = o.value === atual));
+    openDialog('dlgConfig');
   });
-
-  sistemaEscuro.addEventListener('change', refletir);
+  opcoes.forEach((o) => o.addEventListener('change', () => aplicar(o.value)));
 }

@@ -5,7 +5,7 @@ import { $, brDate, fmtDate, weekOf, turnoAutomatico, toast } from './utils.js';
 import { applyState } from './state.js';
 import { renderAll } from './render.js';
 import { syncFiltersFromTurno } from './filters.js';
-import { openDialog, confirmar } from './dialogs.js';
+import { openDialog, closeDialog, confirmar } from './dialogs.js';
 import { run } from './actions.js';
 
 export function openTurno() {
@@ -62,8 +62,14 @@ export async function aplicarTurnoAuto(force = false) {
     force,
   });
   applyState(resposta.state);
+  if (resposta.changed) {
+    // o turno anterior foi arquivado por data; limpa data/turno/turma para o trabalho continuativo continuar à vista
+    ['fData', 'fTurno', 'fTurma'].forEach((id) => ($(id).value = ''));
+    const agora = new Date();
+    const hora = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+    toast(`Virou para o ${turno}º turno às ${hora} — nada foi perdido`);
+  }
   renderAll();
-  if (resposta.changed) toast(`Virou para o ${turno}º turno — informações mantidas`);
   return resposta.changed;
 }
 
@@ -93,7 +99,10 @@ export async function puxarRelatorioPorData() {
     toast(erro.message);
     return;
   }
-  if (!salvos.length) return; // sem relatório salvo: o filtro de data continua valendo normalmente
+  if (!salvos.length) {
+    toast('Nenhum relatório salvo em ' + brDate(data));
+    return;
+  }
 
   const ok = await confirmar(
     `Há relatório salvo em ${brDate(data)}. Carregá-lo substitui o turno atual para todos os usuários (o turno atual é arquivado antes). Carregar?`,
@@ -115,4 +124,51 @@ export async function puxarRelatorioPorData() {
   } catch (erro) {
     toast(erro.message);
   }
+}
+
+// ---------- Copiar cards preenchidos para outra data ----------
+const preenchido = (c) => [c.cr, c.cav, c.med].some((v) => (v || '').trim());
+
+function diaSeguinte(iso) {
+  const base = iso ? new Date(iso + 'T12:00') : new Date();
+  base.setDate(base.getDate() + 1);
+  return fmtDate(base);
+}
+
+export function abrirCopiar() {
+  const total = S.cards.filter(preenchido).length;
+  if (!total) {
+    toast('Nenhum card preenchido para copiar');
+    return;
+  }
+  $('copiarInfo').textContent = `${total} card(s) preenchido(s) (com CR, cavidade ou medida) serão copiados. Se já houver relatório no destino, os cards são acrescentados a ele.`;
+  $('cpData').value = diaSeguinte(S.turno.data);
+  $('cpTurno').value = S.turno.turno || '1';
+  $('cpTurma').value = S.turno.turma || 'A';
+  $('cpAbrir').checked = true;
+  openDialog('dlgCopiar');
+}
+
+// devolve true se copiou (para o formulário poder fechar)
+export async function copiarParaData() {
+  const dados = {
+    data: $('cpData').value,
+    turno: $('cpTurno').value,
+    turma: $('cpTurma').value,
+    open: $('cpAbrir').checked,
+  };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dados.data)) {
+    toast('Data inválida. Escolha a data de destino.');
+    return false;
+  }
+  const resposta = await run(api.copyCards(dados));
+  if (!resposta) return false;
+  const destino = `${brDate(dados.data)} ${dados.turno}º Turma ${dados.turma}`;
+  if (resposta.opened) {
+    syncFiltersFromTurno();
+    toast(`Copiados ${resposta.copied} cards. Destino aberto: ${destino}`);
+  } else {
+    toast(`Cards copiados para ${destino}`);
+  }
+  return true;
 }
