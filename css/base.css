@@ -85,6 +85,7 @@ main:focus {
 }
 
 /* ---------- Campos ---------- */
+input:not([type]),
 input[type="text"],
 input[type="date"],
 input[type="number"],
@@ -211,3 +212,12 @@ textarea {
     animation: none !important;
   }
 }
+
+/* ---------- Cores dos botões (valem para .btn e .mini; texto branco) ---------- */
+.btn.c-blue, .mini.c-blue { background: var(--btn-blue); border-color: var(--btn-blue); color: #fff; }
+.btn.c-teal, .mini.c-teal { background: var(--btn-teal); border-color: var(--btn-teal); color: #fff; }
+.btn.c-purple, .mini.c-purple { background: var(--btn-purple); border-color: var(--btn-purple); color: #fff; }
+.btn.c-amber, .mini.c-amber { background: var(--btn-amber); border-color: var(--btn-amber); color: #fff; }
+.btn.c-green, .mini.c-green { background: var(--btn-green); border-color: var(--btn-green); color: #fff; }
+.btn.c-red, .mini.c-red { background: var(--btn-red); border-color: var(--btn-red); color: #fff; }
+.btn.c-slate, .mini.c-slate { background: var(--btn-slate); border-color: var(--btn-slate); color: #fff; }

@@ -63,6 +63,7 @@ export const api = {
   saveStatuses: (list) => put('/statuses', { list }),
 
   listReports: (data) => request(`/reports?data=${encodeURIComponent(data)}`),
-  saveReport: () => post('/reports'), // { report, state }
+  saveReport: () => post('/reports'),
+  copyCards: (dados) => post('/reports/copy', dados), // { report, copied, opened, state } // { report, state }
   restoreReport: (dados) => post('/reports/restore', dados), // { report, state }
 };
