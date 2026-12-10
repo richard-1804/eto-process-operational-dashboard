@@ -13,6 +13,8 @@ const CAMPOS = ['cr', 'cav', 'med', 'sit', 'acao', 'resp', 'crit'];
 let linhas = [];
 let proximoTmp = 1;
 
+const slugPadrao = ['vulcanizacao', 'construcao'];
+
 export function openGeral() {
   linhas = S.cards.map((c) => ({ ...c, del: false }));
   desenharAbas();
@@ -24,12 +26,12 @@ export function openGeral() {
 function desenharAbas() {
   $('abasList').innerHTML = S.areas
     .map((a) => {
-      const podeExcluir = S.areas.length > 1;
+      const fixa = slugPadrao.includes(a.id);
       const qtd = linhas.filter((l) => l.area === a.id && !l.del).length;
       return `<li>
-        <label class="field"><span>Nome da aba</span><input type="text" data-aba="${esc(a.id)}" value="${esc(a.label)}" maxlength="80"></label>
+        <label class="field"><span>Nome da aba${fixa ? ' (padrão)' : ''}</span><input type="text" data-aba="${esc(a.id)}" value="${esc(a.label)}" maxlength="80"></label>
         <span class="hint">${qtd} cards</span>
-        ${!podeExcluir ? '' : `<button type="button" class="mini c-red" data-action="del-aba" data-slug="${esc(a.id)}">Excluir aba<span class="sr-only"> ${esc(a.label)}</span></button>`}
+        ${fixa ? '' : `<button type="button" class="mini" data-action="del-aba" data-slug="${esc(a.id)}">Excluir aba<span class="sr-only"> ${esc(a.label)}</span></button>`}
       </li>`;
     })
     .join('');
@@ -53,12 +55,7 @@ export async function addAba() {
 
 export async function delAba(slug) {
   const label = S.areas.find((a) => a.id === slug)?.label ?? slug;
-  const resto = S.areas.find((a) => a.id !== slug);
-  if (!resto) {
-    toast('Mantenha ao menos 1 área');
-    return;
-  }
-  const ok = await confirmar(`Excluir a aba "${label}"? Os cards dela serão movidos para "${resto.label}".`, {
+  const ok = await confirmar(`Excluir a aba "${label}"? Os cards dela serão movidos para Vulcanização.`, {
     titulo: 'Excluir aba',
     ok: 'Excluir',
     perigo: true,
@@ -66,9 +63,8 @@ export async function delAba(slug) {
   if (!ok) return;
   lerLinhas();
   if (await run(api.deleteArea(slug), 'Aba excluída')) {
-    const destino = S.areas[0]?.id;
     linhas.forEach((l) => {
-      if (l.area === slug) l.area = destino;
+      if (l.area === slug) l.area = 'vulcanizacao';
     });
     desenharAbas();
     desenharTabela();
@@ -93,7 +89,7 @@ function desenharTabela() {
       const n = i + 1;
       const rotulo = (campo) => `aria-label="${campo}, linha ${n}"`;
       const inp = (f, nome) =>
-        `<td><input type="text" data-f="${f}" value="${esc(l[f] || '')}" ${rotulo(nome)}></td>`;
+        `<td><input data-f="${f}" value="${esc(l[f] || '')}" ${rotulo(nome)}></td>`;
       const area = S.areas
         .map((a) => `<option value="${esc(a.id)}" ${a.id === l.area ? 'selected' : ''}>${esc(a.label)}</option>`)
         .join('');
@@ -103,8 +99,8 @@ function desenharTabela() {
         ${inp('cr', 'CR')}${inp('cav', 'Cavidade')}${inp('med', 'Medida')}
         <td><select data-f="status" ${rotulo('Status')}>${opcoesStatus(l.status)}</select></td>
         <td><select data-f="turma" ${rotulo('Turma')}>${turma}</select></td>
-        <td><textarea rows="2" data-f="sit" ${rotulo('Situação')}>${esc(l.sit || '')}</textarea></td>
-        <td><textarea rows="2" data-f="acao" ${rotulo('Ação')}>${esc(l.acao || '')}</textarea></td>
+        <td><textarea rows="1" data-f="sit" ${rotulo('Situação')}>${esc(l.sit || '')}</textarea></td>
+        <td><textarea rows="1" data-f="acao" ${rotulo('Ação')}>${esc(l.acao || '')}</textarea></td>
         ${inp('resp', 'Responsável')}${inp('crit', 'Crítico')}
         <td><input type="checkbox" data-f="del" ${l.del ? 'checked' : ''} ${rotulo('Excluir')}></td>
       </tr>`;
@@ -134,7 +130,7 @@ export function addRowGeral() {
   lerLinhas();
   linhas.push({
     tmp: proximoTmp++,
-    area: S.areas[0]?.id,
+    area: S.areas[0]?.id ?? 'vulcanizacao',
     status: S.statuses.includes('Em andamento') ? 'Em andamento' : S.statuses[0],
     turma: S.turno.turma || 'A',
     cr: '',

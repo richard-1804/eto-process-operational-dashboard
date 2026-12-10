@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#20395f" />
-    <link rel="icon" href="img/logo.png" type="image/png" />
     <meta
       name="description"
       content="Relatório de turno ETO: cards de Vulcanização e Construção, pendências, histórico e exportação para Excel."
@@ -28,13 +27,17 @@
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
     <header class="hero">
-      <a class="brand" href="./">
-        <img src="img/logo.png" alt="Logotipo ETO" width="56" height="56" />
-      </a>
+      <button type="button" class="btn btn--ghost theme-toggle" id="btnTema" aria-pressed="false">
+        <span aria-hidden="true">🌙</span> Modo escuro
+      </button>
       <h1>ETO &amp; Process Operational Dashboard</h1>
       <p class="hero__turno">
         Relatório de Turno — <time id="hData">–</time> • <span id="hTurno">–</span> • Turma
         <span id="hTurma">–</span>
+      </p>
+      <p class="hero__sub">
+        Visão enxuta do turno vigente. Filtros por data, turno, turma, semana e ano. Criação por área,
+        status que atualiza a situação e gera ação. Exportação para Excel.
       </p>
       <ul class="chips" id="chips" aria-label="Dados do turno"></ul>
     </header>
@@ -42,16 +45,8 @@
     <main id="conteudo" tabindex="-1">
       <p class="banner" id="banner" role="status" hidden>
         <span id="bannerTexto"></span>
-        <button type="button" class="btn btn--sm c-blue" id="btnRetry" hidden>Tentar novamente</button>
+        <button type="button" class="btn btn--sm" id="btnRetry" hidden>Tentar novamente</button>
       </p>
-
-      <menu class="top-actions" aria-label="Preferências">
-        <li>
-          <button type="button" class="btn c-slate config-btn" id="btnConfig" aria-haspopup="dialog">
-            <span aria-hidden="true">⚙️</span> Configurações
-          </button>
-        </li>
-      </menu>
 
       <section aria-labelledby="h-kpis">
         <h2 id="h-kpis" class="sr-only">Indicadores do turno</h2>
@@ -125,121 +120,104 @@
                 <option value="">Todos os status</option>
               </select>
             </label>
-            <span class="btn-group" role="group" aria-label="Atalhos dos filtros">
-              <button type="button" class="btn c-teal" id="btnAgora">
-                <span aria-hidden="true">🕒</span> Agora
-              </button>
-              <button type="button" class="btn c-amber" id="btnLimpar">
-                <span aria-hidden="true">🧹</span> Limpar
-              </button>
-            </span>
           </form>
         </search>
-        <p class="hint">
-          Escolher uma <strong>data</strong> abre o relatório salvo daquele dia (turno e turma ajudam a
-          escolher qual). <strong>Semana</strong> e <strong>ano</strong> filtram os cards. Deixe vazio para ver tudo.
-        </p>
 
-        <section class="groups" aria-label="Ações">
-          <fieldset class="group group--blue">
-            <legend>Cards e turno</legend>
-            <menu class="actions">
-              <li>
-                <button type="button" class="btn c-blue" id="btnNewVulc">
-                  <span aria-hidden="true">＋</span> Novo card vulcanização
-                </button>
-              </li>
-              <li>
-                <button type="button" class="btn c-blue" id="btnNewConst">
-                  <span aria-hidden="true">＋</span> Novo card construção
-                </button>
-              </li>
-              <li>
-                <button type="button" class="btn c-blue" id="btnTurno">
-                  <span aria-hidden="true">✏️</span> Editar turno / inspetores
-                </button>
-              </li>
-            </menu>
-          </fieldset>
+        <menu class="actions" aria-label="Ações do relatório">
+          <li>
+            <span class="btn-group" role="group" aria-label="Atualizar ou limpar filtros">
+              <button type="button" class="btn" id="btnAgora">
+                <span aria-hidden="true">🕒</span> Agora
+              </button>
+              <button type="button" class="btn" id="btnLimpar">Limpar</button>
+            </span>
+          </li>
+          <li>
+            <button type="button" class="btn btn--primary" id="btnTurno">
+              <span aria-hidden="true">✏️</span> Editar turno / inspetores
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--primary" id="btnSalvarRel">
+              <span aria-hidden="true">💾</span> Salvar relatório
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--green" id="btnExcel">
+              <span aria-hidden="true">📊</span> Exportar Excel
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn" id="btnPrint">
+              <span aria-hidden="true">🖨️</span> Imprimir / PDF
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn" id="btnEditStatus">
+              <span aria-hidden="true">✏️</span> Editar lista de status
+            </button>
+          </li>
+        </menu>
 
-          <fieldset class="group group--purple">
-            <legend>Estrutura</legend>
-            <menu class="actions">
-              <li>
-                <button type="button" class="btn c-purple" id="btnGeral">
-                  <span aria-hidden="true">🛠️</span> Editar Geral
-                </button>
-              </li>
-              <li>
-                <button type="button" class="btn c-purple" id="btnEditStatus">
-                  <span aria-hidden="true">🏷️</span> Editar lista de status
-                </button>
-              </li>
-            </menu>
-          </fieldset>
-
-          <fieldset class="group group--green">
-            <legend>Relatório</legend>
-            <menu class="actions">
-              <li>
-                <button type="button" class="btn c-green" id="btnSalvarRel">
-                  <span aria-hidden="true">💾</span> Salvar relatório
-                </button>
-              </li>
-              <li>
-                <button type="button" class="btn c-green" id="btnCopiarData" title="Copia os cards preenchidos para outra data/turno">
-                  <span aria-hidden="true">📋</span> Copiar p/ data
-                </button>
-              </li>
-              <li>
-                <button type="button" class="btn c-green" id="btnExcel">
-                  <span aria-hidden="true">📊</span> Exportar Excel
-                </button>
-              </li>
-              <li>
-                <button type="button" class="btn c-green" id="btnPrint">
-                  <span aria-hidden="true">🖨️</span> Imprimir / PDF
-                </button>
-              </li>
-            </menu>
-          </fieldset>
-
-          <fieldset class="group group--red">
-            <legend>Manutenção</legend>
-            <menu class="actions">
-              <li>
-                <button type="button" class="btn c-red" id="btnRestaurar" aria-describedby="dicaRestaurar">
-                  <span aria-hidden="true">↺</span> Restaurar (2 + 2 em branco)
-                </button>
-              </li>
-              <li>
-                <button type="button" class="btn c-red" id="btnExcluirHist">
-                  <span aria-hidden="true">🗑️</span> Excluir histórico
-                </button>
-              </li>
-            </menu>
-            <p class="hint" id="dicaRestaurar">Restaurar mantém turno/data atuais e cria 2 em branco por área.</p>
-          </fieldset>
-        </section>
+        <menu class="actions" aria-label="Gerenciar cards">
+          <li>
+            <button type="button" class="btn btn--primary" id="btnNewVulc">
+              <span aria-hidden="true">＋</span> Novo card vulcanização
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--primary" id="btnNewConst">
+              <span aria-hidden="true">＋</span> Novo card construção
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--danger" id="btnRestaurar" aria-describedby="dicaRestaurar">
+              <span aria-hidden="true">↺</span> Restaurar (2 + 2 em branco)
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn" id="btnGeral">
+              <span aria-hidden="true">🛠️</span> Editar Geral
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn btn--danger" id="btnExcluirHist">
+              <span aria-hidden="true">🗑️</span> Excluir histórico
+            </button>
+          </li>
+          <li id="dicaRestaurar" class="hint">
+            Restaurar mantém turno/data atuais e cria 2 em branco por área.
+          </li>
+        </menu>
       </section>
 
       <ul class="tabs" id="tabs" role="tablist" aria-label="Áreas do relatório"></ul>
 
       <section id="painelGeral" role="tabpanel" aria-labelledby="tab-geral">
         <section id="areas" aria-label="Cards por área"></section>
-      </section>
 
-      <section id="painelAcoes" role="tabpanel" aria-labelledby="tab-acoes" hidden>
-        <section class="panel" aria-labelledby="h-pend">
-          <h2 id="h-pend">Pendências / Ações (conforme os filtros)</h2>
-          <ul class="list" id="pendList"></ul>
+        <section class="two" aria-label="Pendências e histórico do turno">
+          <section class="panel" aria-labelledby="h-pend">
+            <h3 id="h-pend">Pendências / Ações do turno</h3>
+            <ul class="list" id="pendList"></ul>
+          </section>
+          <section class="panel" aria-labelledby="h-hist">
+            <h3 id="h-hist">Histórico do turno</h3>
+            <ol class="list" id="histList"></ol>
+          </section>
         </section>
       </section>
 
-      <section id="painelHist" role="tabpanel" aria-labelledby="tab-hist" hidden>
-        <section class="panel" aria-labelledby="h-hist">
-          <h2 id="h-hist">Histórico do turno</h2>
-          <ol class="list" id="histList"></ol>
+      <section id="painelAcoes" role="tabpanel" aria-labelledby="tab-acoes" hidden>
+        <section class="two" aria-label="Pendências e histórico filtrados">
+          <section class="panel" aria-labelledby="h-pend2">
+            <h3 id="h-pend2">Pendências / Ações (filtrado)</h3>
+            <ul class="list" id="pendList2"></ul>
+          </section>
+          <section class="panel" aria-labelledby="h-hist2">
+            <h3 id="h-hist2">Histórico (filtrado)</h3>
+            <ol class="list" id="histList2"></ol>
+          </section>
         </section>
       </section>
     </main>
@@ -301,8 +279,8 @@
           </label>
         </fieldset>
         <footer class="dialog-actions">
-          <button type="button" class="btn c-slate" data-close>Fechar</button>
-          <button type="submit" class="btn c-green">Salvar turno</button>
+          <button type="button" class="btn" data-close>Fechar</button>
+          <button type="submit" class="btn btn--primary">Salvar turno</button>
         </footer>
       </form>
     </dialog>
@@ -360,8 +338,8 @@
           </label>
         </fieldset>
         <footer class="dialog-actions">
-          <button type="button" class="btn c-slate" data-close>Cancelar</button>
-          <button type="submit" class="btn c-green">Salvar</button>
+          <button type="button" class="btn" data-close>Cancelar</button>
+          <button type="submit" class="btn btn--primary">Salvar</button>
         </footer>
       </form>
     </dialog>
@@ -383,7 +361,7 @@
               <span>Nova aba</span>
               <input type="text" id="newAbaName" placeholder="Nome da nova aba (ex: Acabamento)" maxlength="80" />
             </label>
-            <button type="button" class="btn c-blue" id="btnAddAba">
+            <button type="button" class="btn btn--primary" id="btnAddAba">
               <span aria-hidden="true">＋</span> Nova aba
             </button>
           </p>
@@ -396,11 +374,6 @@
               <caption class="sr-only">
                 Todos os cards. Marque “Excluir” para remover a linha ao salvar.
               </caption>
-              <colgroup>
-                <col class="w-area" /><col class="w-cr" /><col class="w-cav" /><col class="w-med" />
-                <col class="w-status" /><col class="w-turma" /><col class="w-sit" /><col class="w-acao" />
-                <col class="w-resp" /><col class="w-crit" /><col class="w-del" />
-              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">Área</th>
@@ -420,7 +393,7 @@
             </table>
           </div>
           <p class="geral-extra">
-            <button type="button" class="btn c-blue" id="btnAddRow">
+            <button type="button" class="btn btn--primary" id="btnAddRow">
               <span aria-hidden="true">＋</span> Adicionar card
             </button>
             <span class="hint">Marque ✕ para excluir ao salvar.</span>
@@ -428,73 +401,8 @@
         </section>
 
         <footer class="dialog-actions">
-          <button type="button" class="btn c-slate" data-close>Fechar</button>
-          <button type="submit" class="btn c-green">Salvar tudo</button>
-        </footer>
-      </form>
-    </dialog>
-
-    <!-- Modal: copiar cards para outra data -->
-    <dialog class="modal modal--sm" id="dlgCopiar" aria-labelledby="copiarTitulo" aria-describedby="copiarInfo">
-      <form method="dialog" id="formCopiar">
-        <h2 id="copiarTitulo">Copiar cards para outra data</h2>
-        <p id="copiarInfo" class="hint"></p>
-        <fieldset class="form-grid">
-          <legend class="sr-only">Destino da cópia</legend>
-          <label class="field full">
-            <span>Data de destino</span>
-            <input type="date" id="cpData" required />
-          </label>
-          <label class="field">
-            <span>Turno de destino</span>
-            <select id="cpTurno">
-              <option value="1">1º turno</option>
-              <option value="2">2º turno</option>
-              <option value="3">3º turno</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Turma de destino</span>
-            <select id="cpTurma">
-              <option>A</option>
-              <option>B</option>
-              <option>C</option>
-              <option>D</option>
-            </select>
-          </label>
-          <label class="check full">
-            <input type="checkbox" id="cpAbrir" checked />
-            <span>Abrir o destino depois de copiar</span>
-          </label>
-        </fieldset>
-        <footer class="dialog-actions">
-          <button type="button" class="btn c-slate" data-close>Cancelar</button>
-          <button type="submit" class="btn c-green">Copiar</button>
-        </footer>
-      </form>
-    </dialog>
-
-    <!-- Modal: configurações (aparência) -->
-    <dialog class="modal modal--sm" id="dlgConfig" aria-labelledby="configTitulo">
-      <form method="dialog">
-        <h2 id="configTitulo">Configurações</h2>
-        <fieldset class="options">
-          <legend>Aparência</legend>
-          <label class="option">
-            <input type="radio" name="tema" value="auto" />
-            <span><strong>Automático</strong><small>Segue o tema do seu aparelho</small></span>
-          </label>
-          <label class="option">
-            <input type="radio" name="tema" value="light" />
-            <span><strong><span aria-hidden="true">☀️</span> Modo claro</strong><small>Fundo claro, ideal com muita luz</small></span>
-          </label>
-          <label class="option">
-            <input type="radio" name="tema" value="dark" />
-            <span><strong><span aria-hidden="true">🌙</span> Modo escuro</strong><small>Fundo escuro, descansa a vista</small></span>
-          </label>
-        </fieldset>
-        <footer class="dialog-actions">
-          <button type="submit" class="btn c-slate">Fechar</button>
+          <button type="button" class="btn" data-close>Fechar</button>
+          <button type="submit" class="btn btn--primary">Salvar tudo</button>
         </footer>
       </form>
     </dialog>
@@ -505,8 +413,8 @@
         <h2 id="confirmTitulo">Confirmar</h2>
         <p id="confirmTexto"></p>
         <footer class="dialog-actions">
-          <button type="submit" class="btn c-slate" value="cancel">Cancelar</button>
-          <button type="submit" class="btn c-blue" id="confirmOk" value="ok">Confirmar</button>
+          <button type="submit" class="btn" value="cancel">Cancelar</button>
+          <button type="submit" class="btn btn--primary" id="confirmOk" value="ok">Confirmar</button>
         </footer>
       </form>
     </dialog>
@@ -520,8 +428,8 @@
           <textarea id="promptInput" rows="4"></textarea>
         </label>
         <footer class="dialog-actions">
-          <button type="submit" class="btn c-slate" value="cancel" formnovalidate>Cancelar</button>
-          <button type="submit" class="btn c-green" value="ok">Salvar</button>
+          <button type="submit" class="btn" value="cancel" formnovalidate>Cancelar</button>
+          <button type="submit" class="btn btn--primary" value="ok">Salvar</button>
         </footer>
       </form>
     </dialog>
