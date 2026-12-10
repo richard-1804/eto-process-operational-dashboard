@@ -25,8 +25,8 @@ export async function confirmar(texto, { titulo = 'Confirmar', ok = 'Confirmar',
   $('confirmTexto').textContent = texto;
   const botao = $('confirmOk');
   botao.textContent = ok;
-  botao.classList.toggle('btn--danger', perigo);
-  botao.classList.toggle('btn--primary', !perigo);
+  botao.classList.toggle('c-red', perigo);
+  botao.classList.toggle('c-blue', !perigo);
   const dialog = $('dlgConfirm');
   dialog.returnValue = '';
   dialog.showModal();

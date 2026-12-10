@@ -4,7 +4,8 @@ Site estático sem build. Estrutura:
 
 ```
 index.html          HTML semântico (header, main, search, section, article, dialog, dl, time…)
-css/tokens.css      cores claro/escuro (variáveis)
+img/logo.png        logotipo do cliente
+css/tokens.css      cores claro/escuro e cores dos botões (variáveis)
 css/base.css        reset, campos, botões, foco visível
 css/layout.css      cabeçalho, indicadores, filtros, abas, grades
 css/components.css  cards, diálogos, tabela, avisos
@@ -15,7 +16,7 @@ js/state.js         estado e escolhas da interface
 js/render.js        desenho da tela      js/filters.js   filtros
 js/cards.js         cards e anexos       js/turno.js     turno, virada, relatórios
 js/geral.js         "Editar Geral"       js/export.js    Excel (SheetJS sob demanda)
-js/dialogs.js       <dialog>, confirmar() e perguntar()  js/theme.js  modo escuro
+js/dialogs.js       <dialog>, confirmar() e perguntar()  js/theme.js  aparência (claro/escuro/automático)
 js/main.js          eventos e inicialização
 ```
 

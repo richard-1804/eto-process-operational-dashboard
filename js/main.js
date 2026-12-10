@@ -12,7 +12,9 @@ import {
   newCard, editCard, saveCard, quickStatus, dupCard, delCard,
   anexarArquivo, removerAnexo, enviarAnexos, onCardStatusChange,
 } from './cards.js';
-import { openTurno, saveTurno, aplicarTurnoAuto, salvarRelatorio, puxarRelatorioPorData } from './turno.js';
+import {
+  openTurno, saveTurno, aplicarTurnoAuto, salvarRelatorio, puxarRelatorioPorData, abrirCopiar, copiarParaData,
+} from './turno.js';
 import { openGeral, addAba, delAba, addRowGeral, saveGeral } from './geral.js';
 import { exportarExcel } from './export.js';
 
@@ -51,7 +53,6 @@ async function iniciar() {
   } catch {
     /* a próxima checagem tenta de novo */
   }
-  syncFiltersFromTurno();
   renderAll();
   if (!iniciado) {
     iniciado = true;
@@ -81,19 +82,21 @@ async function atualizar() {
 
 // ---------- ações dos botões ----------
 async function restaurarBranco() {
+  const a1 = S.areas[0]?.label ?? 'Vulcanização';
+  const a2 = (S.areas[1] ?? S.areas[0])?.label ?? 'Construção';
   const ok = await confirmar(
-    'Isso apaga todos os cards atuais e cria 2 em branco em cada área (Vulcanização e Construção). Continuar?',
+    `Restaurar com 2 cards em branco em ${a1} e 2 em branco em ${a2}? Isso apaga os cards atuais.`,
     { titulo: 'Restaurar cards', ok: 'Restaurar', perigo: true },
   );
   if (!ok) return;
   await run(
-    api.resetCards('Restauração: 2 cards em branco na Vulcanização + 2 em branco na Construção.'),
+    api.resetCards(`Restauração: 2 cards em branco em ${a1} + 2 em branco em ${a2}.`),
     'Restaurado: 2 + 2 cards em branco',
   );
 }
 
 async function excluirHistorico() {
-  const ok = await confirmar('Apagar todo o histórico do turno? Essa ação não pode ser desfeita.', {
+  const ok = await confirmar('Excluir todo o histórico do turno? Os cards serão mantidos.', {
     titulo: 'Excluir histórico',
     ok: 'Excluir',
     perigo: true,
@@ -151,8 +154,9 @@ function ligarEventos() {
   $('btnExcel').addEventListener('click', exportarExcel);
   $('btnPrint').addEventListener('click', () => window.print());
   $('btnEditStatus').addEventListener('click', editarStatus);
-  $('btnNewVulc').addEventListener('click', () => newCard('vulcanizacao'));
-  $('btnNewConst').addEventListener('click', () => newCard('construcao'));
+  $('btnNewVulc').addEventListener('click', () => newCard(S.areas[0].id));
+  $('btnNewConst').addEventListener('click', () => newCard((S.areas[1] ?? S.areas[0]).id));
+  $('btnCopiarData').addEventListener('click', abrirCopiar);
   $('btnRestaurar').addEventListener('click', restaurarBranco);
   $('btnGeral').addEventListener('click', openGeral);
   $('btnExcluirHist').addEventListener('click', excluirHistorico);
@@ -166,6 +170,10 @@ function ligarEventos() {
   $('formCard').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (await saveCard()) closeDialog('dlgCard');
+  });
+  $('formCopiar').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await copiarParaData()) closeDialog('dlgCopiar');
   });
   $('formGeral').addEventListener('submit', async (e) => {
     e.preventDefault();

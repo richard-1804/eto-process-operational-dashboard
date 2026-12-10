@@ -17,6 +17,7 @@ export function renderAll() {
   if (ui.tab.startsWith('area:') && !S.areas.some((a) => 'area:' + a.id === ui.tab)) ui.tab = 'geral';
 
   syncSelects();
+  syncNewCardButtons();
   renderHeader();
   const lista = filtered();
   renderTabs();
@@ -50,6 +51,16 @@ function syncSelects() {
   const areaAtual = areaSel.value;
   areaSel.innerHTML = S.areas.map((a) => `<option value="${esc(a.id)}">${esc(a.label)}</option>`).join('');
   if (S.areas.some((a) => a.id === areaAtual)) areaSel.value = areaAtual;
+}
+
+// Os dois botões "Novo card" seguem o nome das duas primeiras áreas (renomeadas no Editar Geral)
+function syncNewCardButtons() {
+  const [a1, a2] = S.areas;
+  const rotulo = (a) => `<span aria-hidden="true">＋</span> Novo card ${esc(a.label.toLowerCase())}`;
+  if (a1) $('btnNewVulc').innerHTML = rotulo(a1);
+  $('btnNewConst').hidden = !a2;
+  $('btnNewConst').closest('li').hidden = !a2;
+  if (a2) $('btnNewConst').innerHTML = rotulo(a2);
 }
 
 // ---------- cabeçalho ----------
@@ -87,22 +98,28 @@ function renderTabs() {
       n: base.filter((c) => c.area === a.id).length,
     })),
     { chave: 'acoes', rotulo: 'Pendências / Ações', n: 0 },
+    { chave: 'hist', rotulo: 'Histórico', n: 0 },
   ];
   $('tabs').innerHTML = abas
     .map((t) => {
       const ativa = t.chave === ui.tab;
       const id = tabId(t.chave);
-      const painel = t.chave === 'acoes' ? 'painelAcoes' : 'painelGeral';
+      const painel = painelDaAba(t.chave);
       return `<li role="presentation"><button type="button" class="tab" role="tab" id="${id}" data-tab="${esc(t.chave)}" data-fk="${id}" aria-selected="${ativa}" aria-controls="${painel}" tabindex="${ativa ? 0 : -1}">${esc(t.rotulo)}${t.n ? ` (${t.n})` : ''}</button></li>`;
     })
     .join('');
 }
 
+function painelDaAba(chave) {
+  if (chave === 'acoes') return 'painelAcoes';
+  if (chave === 'hist') return 'painelHist';
+  return 'painelGeral'; // Visão geral e abas de área
+}
+
 function renderPanels() {
-  const acoes = ui.tab === 'acoes';
-  $('painelGeral').hidden = acoes;
-  $('painelAcoes').hidden = !acoes;
-  $(acoes ? 'painelAcoes' : 'painelGeral').setAttribute('aria-labelledby', tabId(ui.tab));
+  const ativo = painelDaAba(ui.tab);
+  ['painelGeral', 'painelAcoes', 'painelHist'].forEach((id) => ($(id).hidden = id !== ativo));
+  $(ativo).setAttribute('aria-labelledby', tabId(ui.tab));
 }
 
 // ---------- áreas e cards ----------
@@ -116,7 +133,7 @@ function renderAreas(lista) {
         <header class="section-title">
           <h2 id="${hid}">${esc(a.label)}</h2>
           <span class="count">${cards.length}<span class="sr-only"> cards</span></span>
-          <button type="button" class="mini" data-action="new-card" data-area="${esc(a.id)}" data-fk="add-${esc(a.id)}"><span aria-hidden="true">＋</span> Adicionar<span class="sr-only"> card em ${esc(a.label)}</span></button>
+          <button type="button" class="mini c-blue" data-action="new-card" data-area="${esc(a.id)}" data-fk="add-${esc(a.id)}"><span aria-hidden="true">＋</span> Adicionar<span class="sr-only"> card em ${esc(a.label)}</span></button>
         </header>
         ${
           cards.length
@@ -164,10 +181,10 @@ function cardHTML(c) {
     <footer class="card__actions no-print">
       <label class="sr-only" for="st-${c.id}">Status de ${esc(titulo)}</label>
       <select id="st-${c.id}" data-action="quick-status" data-id="${c.id}" data-fk="st-${c.id}">${opcoes}</select>
-      <button type="button" class="mini" data-action="edit" data-id="${c.id}" data-fk="edit-${c.id}">Editar<span class="sr-only"> ${esc(titulo)}</span></button>
-      <button type="button" class="mini" data-action="dup" data-id="${c.id}" data-fk="dup-${c.id}">Duplicar<span class="sr-only"> ${esc(titulo)}</span></button>
-      <button type="button" class="mini" data-action="del" data-id="${c.id}" data-fk="del-${c.id}">Excluir<span class="sr-only"> ${esc(titulo)}</span></button>
-      <button type="button" class="mini" data-action="anexar" data-id="${c.id}" data-fk="anx-${c.id}" title="Importar fotos e documentos" aria-label="Anexar arquivos a ${esc(titulo)}"><span aria-hidden="true">📎</span></button>
+      <button type="button" class="mini c-blue" data-action="edit" data-id="${c.id}" data-fk="edit-${c.id}">Editar<span class="sr-only"> ${esc(titulo)}</span></button>
+      <button type="button" class="mini c-purple" data-action="dup" data-id="${c.id}" data-fk="dup-${c.id}">Duplicar<span class="sr-only"> ${esc(titulo)}</span></button>
+      <button type="button" class="mini c-red" data-action="del" data-id="${c.id}" data-fk="del-${c.id}">Excluir<span class="sr-only"> ${esc(titulo)}</span></button>
+      <button type="button" class="mini c-amber" data-action="anexar" data-id="${c.id}" data-fk="anx-${c.id}" title="Importar fotos e documentos" aria-label="Anexar arquivos a ${esc(titulo)}"><span aria-hidden="true">📎</span></button>
     </footer>
     ${anexos}
     <p class="meta"><span><span aria-hidden="true">📅</span> ${quando} • ${esc(c.turno)}º turno • Turma ${esc(c.turma || '–')}</span></p>
@@ -210,7 +227,5 @@ function renderPendHist(lista) {
     : '<li class="empty">Sem histórico.</li>';
 
   $('pendList').innerHTML = pendHtml;
-  $('pendList2').innerHTML = pendHtml;
   $('histList').innerHTML = histHtml;
-  $('histList2').innerHTML = histHtml;
 }
