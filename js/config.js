@@ -1,6 +1,6 @@
 // Endereço da API.
 // Em desenvolvimento usa o backend local; em produção troque PRODUCAO pelo endereço do serviço no Render.
-const PRODUCAO = 'https://eto-api.onrender.com';
+const PRODUCAO = 'https://eto-backend-mcyz.onrender.com';
 
 const emDesenvolvimento = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 
